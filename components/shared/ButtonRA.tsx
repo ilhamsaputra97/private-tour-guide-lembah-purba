@@ -4,13 +4,10 @@ import { cn } from "cn"
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react"
 
 const variantStyles = {
-  /** Gold CTA — HANYA untuk Private Guide / Bayar Sekarang */
   primary:
     "bg-gold text-charcoal hover:bg-gold/90 active:bg-gold/80 shadow-[var(--shadow-gold)]",
-  /** Ghost — untuk Open Trip / aksi sekunder (sengaja kalah menonjol) */
   secondary:
     "border border-charcoal/20 text-charcoal hover:bg-charcoal/5 active:bg-charcoal/10",
-  /** Dark variant — di atas background terang */
   dark:
     "bg-charcoal text-sand hover:bg-charcoal/90 active:bg-charcoal/80",
 } as const

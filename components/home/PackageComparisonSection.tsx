@@ -7,7 +7,6 @@ import { PRIVATE_PACKAGE, OPEN_PACKAGE } from "@/lib/constants"
 import { BadgeSection } from "@/components/shared/BadgeSection"
 import { PackageCard } from "@/components/shared/PackageCard"
 
-// ── Framer Motion ──
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const fadeUp: Variants = {

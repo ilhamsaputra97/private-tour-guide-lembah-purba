@@ -10,7 +10,6 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion"
 
-// ── Framer Motion ──
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const fadeUp: Variants = {

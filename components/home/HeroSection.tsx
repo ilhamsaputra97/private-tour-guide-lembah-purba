@@ -7,8 +7,6 @@ import { Compass, CalendarClock } from "lucide-react"
 import { ButtonRA } from "@/components/shared/ButtonRA"
 import { GuestCheckModal } from "@/components/shared/GuestCheckModal"
 
-// ── Framer Motion variants — 06-COMPONENTS.md § Animasi ──
-// Hero H1: stagger per baris (bukan per kata)
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const containerVariants: Variants = {

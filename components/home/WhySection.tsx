@@ -7,14 +7,12 @@ import { WHY_CARDS } from "@/lib/constants"
 import { IconCircle } from "@/components/shared/IconCircle"
 import { BadgeSection } from "@/components/shared/BadgeSection"
 
-// ── Icon map ──
 const ICON_MAP: Record<string, LucideIcon> = {
   TreePine,
   Wind,
   Leaf,
 }
 
-// ── Framer Motion ──
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const fadeUp: Variants = {

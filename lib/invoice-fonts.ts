@@ -1,7 +1,7 @@
 import { Font } from '@react-pdf/renderer'
 import path from 'path'
 
-// Pada Next.js API Routes (Node.js), file sistem membutuhkan absolute path
+// Font paths must be absolute in Node/Next API routes.
 const fontDir = path.join(process.cwd(), 'public', 'fonts')
 
   Font.register({
@@ -19,4 +19,4 @@ const fontDir = path.join(process.cwd(), 'public', 'fonts')
     ],
   })
 
-  // Dihapus karena IBM Plex Mono memicu error DataView pada react-pdf
+  // IBM Plex Mono triggers a DataView error in react-pdf.

@@ -2,7 +2,6 @@ import Link from "next/link"
 import { cn } from "cn"
 import { Wallet, CreditCard, QrCode, MessageCircle } from "lucide-react"
 
-// ── Social / contact links ──
 const SOCIAL_LINKS = [
   {
     label: "WhatsApp",
@@ -13,7 +12,6 @@ const SOCIAL_LINKS = [
     label: "Instagram",
     href: "https://instagram.com/saputra2660",
     icon: ({ className }: { className?: string }) => (
-      // Lucide doesn't have an Instagram icon — use inline SVG
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
@@ -34,7 +32,6 @@ const SOCIAL_LINKS = [
     label: "Maps Basecamp",
     href: "https://maps.app.goo.gl/vXnWFnrZiCh3Xyw9A",
     icon: ({ className }: { className?: string }) => (
-      // Map pin for basecamp location
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
@@ -52,7 +49,6 @@ const SOCIAL_LINKS = [
   },
 ] as const
 
-// ── Payment method icons ──
 const PAYMENT_ICONS = [
   { icon: QrCode, label: "QRIS" },
   { icon: Wallet, label: "Virtual Account" },

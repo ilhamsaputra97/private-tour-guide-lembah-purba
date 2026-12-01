@@ -9,7 +9,6 @@ import { ButtonRA } from "@/components/shared/ButtonRA"
 import { MobileMenu } from "./MobileMenu"
 import { Menu, X } from "lucide-react"
 
-// ── Nav items — 04-IA-ROUTES.md § Navigasi ──
 const NAV_ITEMS: { label: string; href: string; highlight?: boolean }[] = [
   { label: "Beranda", href: "/" },
   { label: "Private Guide", href: "/private-guide", highlight: true },
@@ -24,14 +23,12 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
-  // Track scroll for subtle shadow enhancement
-  useEffect(() => {
+    useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 8)
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  // Lock body scroll when mobile menu is open
   useEffect(() => {
     if (mobileOpen) {
       document.body.style.overflow = "hidden"
