@@ -1,6 +1,6 @@
 create table bookings (
   id uuid primary key default gen_random_uuid(),
-  order_id text unique not null,          -- dipakai sebagai Midtrans order_id juga
+  order_id text unique not null,          -- Midtrans order_id
   nama text not null,
   wa_number text not null,
   tanggal_trekking date not null,
@@ -9,9 +9,9 @@ create table bookings (
   nationality text not null check (nationality in ('wni', 'wna')),
   day_type text check (day_type in ('weekday', 'weekend')),
   catatan text,
-  total_estimasi bigint not null,         -- total penuh dari kalkulator
+  total_estimasi bigint not null,         -- before payment option
   payment_option text not null check (payment_option in ('dp', 'full')),
-  amount_to_pay bigint not null,          -- nominal yang benar-benar ditagih Midtrans
+  amount_to_pay bigint not null,          -- charged by Midtrans
   payment_status text not null default 'pending'
     check (payment_status in ('pending', 'settlement', 'expire', 'cancel', 'deny')),
   midtrans_transaction_id text,
@@ -20,7 +20,6 @@ create table bookings (
 );
 
 alter table bookings enable row level security;
--- Insert hanya lewat server (service role key), tidak ada public insert policy
--- Select status by order_id boleh public read terbatas (untuk halaman /booking/sukses)
+-- Service-role writes only. 002 removes the temporary public read below.
 create policy "Public can read own booking by order_id"
   on bookings for select using (true);
