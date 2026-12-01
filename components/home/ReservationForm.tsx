@@ -3,23 +3,18 @@
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import * as z from "zod"
 import { CalendarIcon, Users, FileText } from "lucide-react"
+import {
+  reservationFormSchema,
+  type ReservationFormData,
+} from "@/lib/validation/booking"
+import type { TripType } from "@/lib/domain/booking"
 
-const reservationSchema = z.object({
-  name: z.string().min(2, "Nama minimal 2 karakter"),
-  email: z.string().email("Format email tidak valid"),
-  whatsapp: z.string().min(9, "Nomor WhatsApp tidak valid"),
-  date: z.string().min(1, "Pilih tanggal trekking"),
-  jumlah: z.number().min(1).max(30),
-  notes: z.string().optional(),
-})
-
-export type ReservationFormData = z.infer<typeof reservationSchema>
+export type { ReservationFormData }
 
 interface ReservationFormProps {
   jumlah: number
-  tripType: "private" | "open"
+  tripType: TripType
   onSubmitSuccess: (data: ReservationFormData) => void
 }
 
@@ -34,13 +29,13 @@ export function ReservationForm({
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<ReservationFormData>({
-    resolver: zodResolver(reservationSchema),
+    resolver: zodResolver(reservationFormSchema),
     defaultValues: {
       jumlah,
     },
   })
 
-  // Sinkronisasi jumlah dari parent Kalkulator ke form
+  // Keep the form quantity in sync with the calculator.
   useEffect(() => {
     setValue("jumlah", jumlah)
   }, [jumlah, setValue])

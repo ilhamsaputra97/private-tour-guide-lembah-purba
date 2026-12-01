@@ -6,21 +6,18 @@ import { ReservationForm, type ReservationFormData } from "./ReservationForm"
 import { PaymentMethodSummary } from "@/components/payment/PaymentMethodSummary"
 import { PaymentButton } from "@/components/payment/PaymentButton"
 import { PendingPaymentCard } from "@/components/payment/PendingPaymentCard"
-import { computeTotal } from "@/lib/pricing"
+import { computeTotal } from "@/lib/domain/pricing"
+import type { PaymentOption, TripType } from "@/lib/domain/booking"
 
 export function BookingSection() {
-  // Lifted state for calculation and form
   const [jumlah, setJumlah] = useState(2)
-  const [tripType, setTripType] = useState<"private" | "open">("private")
+  const [tripType, setTripType] = useState<TripType>("private")
 
-  // State for form submission
   const [isFormSubmitted, setIsFormSubmitted] = useState(false)
   const [formData, setFormData] = useState<ReservationFormData | null>(null)
 
-  // State for payment
-  const [paymentOption, setPaymentOption] = useState<"dp" | "full">("full")
+  const [paymentOption, setPaymentOption] = useState<PaymentOption>("full")
 
-  // Ref for auto-scrolling
   const formRef = useRef<HTMLDivElement>(null)
   const paymentRef = useRef<HTMLDivElement>(null)
 
@@ -46,7 +43,6 @@ export function BookingSection() {
   }
 
   const total = computeTotal({ jumlah, tripType })
-  const amountToPay = paymentOption === "dp" ? Math.round(total * 0.3) : total
 
   return (
     <section id="booking" className="bg-sandalt py-20 md:py-28">
@@ -78,7 +74,7 @@ export function BookingSection() {
               />
 
               {/* Payment Section - Muncul setelah form disubmit */}
-              {isFormSubmitted && (
+              {isFormSubmitted && formData && (
                 <div ref={paymentRef} className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                   <PaymentMethodSummary
                     total={total}
@@ -87,14 +83,14 @@ export function BookingSection() {
                   />
                   <PaymentButton
                     formData={{
-                      nama: formData?.name,
-                      wa: formData?.whatsapp,
-                      tanggal: formData?.date,
-                      catatan: formData?.notes,
+                      nama: formData.name,
+                      email: formData.email,
+                      wa: formData.whatsapp,
+                      tanggal: formData.date,
+                      catatan: formData.notes,
                       jumlah,
                       tripType,
                     }}
-                    total={total}
                     paymentOption={paymentOption}
                   />
                 </div>

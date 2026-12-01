@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils"
-
-export type PaymentStatus = "pending" | "settlement" | "expire" | "cancel" | "deny"
+import type { PaymentStatus } from "@/lib/domain/booking"
 
 interface PaymentStatusBadgeProps {
   status: PaymentStatus

@@ -6,7 +6,7 @@ export const WA_NUMBER = process.env.NEXT_PUBLIC_WA_ADMIN_NUMBER ?? ""
 
 interface WaLinkParams {
   nama: string
-  wa: string
+  wa?: string
   jumlah: number
   tanggal: string | Date
   paket: string
@@ -25,8 +25,7 @@ export function buildWaLink(params: WaLinkParams): string {
   const text = `Halo Admin Private Tour Guide Lembah Purba Expedition, saya mau konfirmasi pembayaran booking:
 
 *Nama:* ${nama}
-*No WA:* ${wa}
-*Tanggal Trekking:* ${dateStr}
+${wa ? `*No WA:* ${wa}\n` : ""}*Tanggal Trekking:* ${dateStr}
 *Jumlah:* ${jumlah} Orang
 *Paket:* ${paket}
 *Total Pembayaran:* ${formatRupiah(total)}

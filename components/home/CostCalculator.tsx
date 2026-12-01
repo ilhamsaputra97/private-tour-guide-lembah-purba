@@ -2,15 +2,15 @@
 
 import { TripTypeToggle } from "@/components/shared/TripTypeToggle"
 import { formatRupiah } from "@/lib/utils"
-import { computeTotal, PRICE } from "@/lib/pricing"
+import { computePriceBreakdown, PRICE } from "@/lib/domain/pricing"
+import type { TripType } from "@/lib/domain/booking"
 import { AlertTriangle, Minus, Plus } from "lucide-react"
-import { cn } from "@/lib/utils"
 
 interface CostCalculatorProps {
   jumlah: number
   onJumlahChange: (val: number) => void
-  tripType: "private" | "open"
-  onTripTypeChange: (val: "private" | "open") => void
+  tripType: TripType
+  onTripTypeChange: (val: TripType) => void
   onScrollToForm: () => void
 }
 
@@ -21,11 +21,9 @@ export function CostCalculator({
   onTripTypeChange,
   onScrollToForm,
 }: CostCalculatorProps) {
-  const total = computeTotal({ jumlah, tripType })
+  const { ticketTotal, guideFee, smallGroupCharge, total } =
+    computePriceBreakdown({ jumlah, tripType })
   const basePerOrang = PRICE.ticketPerOrang
-
-  const smallGroupCharge = tripType === 'private' && jumlah < 4 ? PRICE.smallGroupCharge : 0
-  const guideFee = tripType === "private" ? PRICE.privateGuideFee : 0
 
   return (
     <div className="rounded-[18px] border border-charcoal/10 bg-white p-5 md:p-8">
@@ -76,7 +74,7 @@ export function CostCalculator({
         <div className="mt-4 flex flex-col gap-3 text-[14px]">
           <div className="flex justify-between">
             <span className="text-sand/70">Tiket TNGGP + Tiket Ekspedisi ({jumlah} x {formatRupiah(basePerOrang)})</span>
-            <span>{formatRupiah(basePerOrang * jumlah)}</span>
+            <span>{formatRupiah(ticketTotal)}</span>
           </div>
 
           {guideFee > 0 && (

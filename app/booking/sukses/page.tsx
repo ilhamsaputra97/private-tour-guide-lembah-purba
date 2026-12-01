@@ -1,5 +1,6 @@
-import { createClient } from "@supabase/supabase-js"
-import { PaymentStatusBadge, type PaymentStatus } from "@/components/payment/PaymentStatusBadge"
+import { PaymentStatusBadge } from "@/components/payment/PaymentStatusBadge"
+import { getBookingForSuccessPage } from "@/lib/services/booking-service"
+import { isFailed, isPaid } from "@/lib/domain/payment-status"
 import { formatRupiah } from "@/lib/utils"
 import { buildWaLink } from "@/lib/wa"
 import Link from "next/link"
@@ -31,18 +32,9 @@ export default async function BookingSuksesPage({
     )
   }
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-  )
+  const result = await getBookingForSuccessPage(orderId)
 
-  const { data: booking } = await supabase
-    .from("bookings")
-    .select("*")
-    .eq("order_id", orderId)
-    .single()
-
-  if (!booking) {
+  if (!result) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-sand px-5">
         <div className="text-center">
@@ -56,7 +48,10 @@ export default async function BookingSuksesPage({
     )
   }
 
-  const status = booking.payment_status as PaymentStatus
+  const { booking, invoiceUrl } = result
+  const status = booking.payment_status
+  const paid = isPaid(status)
+  const failed = isFailed(status)
 
   const waLink = buildWaLink({
     nama: booking.nama,
@@ -65,7 +60,7 @@ export default async function BookingSuksesPage({
     tanggal: booking.tanggal_trekking,
     paket: booking.trip_type === "private" ? "Private Trip" : "Open Trip",
     total: booking.total_estimasi,
-    catatan: `${booking.catatan ?? "-"} | Status Bayar: ${status === "settlement" ? "LUNAS/DP DITERIMA" : status.toUpperCase()}`,
+    catatan: `${booking.catatan ?? "-"} | Status Bayar: ${paid ? "LUNAS/DP DITERIMA" : status.toUpperCase()}`,
   })
 
   return (
@@ -74,15 +69,15 @@ export default async function BookingSuksesPage({
         <div className="rounded-[24px] bg-white p-8 text-center shadow-sm md:p-12">
 
           <div className="mb-6 flex justify-center">
-            {status === "settlement" && <CheckCircle2 className="h-20 w-20 text-green-500" strokeWidth={1.5} />}
+            {paid && <CheckCircle2 className="h-20 w-20 text-green-500" strokeWidth={1.5} />}
             {status === "pending" && <Clock className="h-20 w-20 text-amber-500" strokeWidth={1.5} />}
-            {(status === "expire" || status === "cancel" || status === "deny") && (
+            {failed && (
               <XCircle className="h-20 w-20 text-red-500" strokeWidth={1.5} />
             )}
           </div>
 
           <h1 className="mb-2 font-display text-3xl text-charcoal md:text-4xl">
-            {status === "settlement" ? "Pembayaran Berhasil!" :
+            {paid ? "Pembayaran Berhasil!" :
               status === "pending" ? "Menunggu Pembayaran" :
                 "Pembayaran Gagal"}
           </h1>
@@ -122,9 +117,9 @@ export default async function BookingSuksesPage({
           </div>
 
           <div className="flex flex-col gap-3">
-            {status === 'settlement' && booking.invoice_url && (
+            {paid && invoiceUrl && (
               <a
-                href={booking.invoice_url}
+                href={invoiceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 download

@@ -1,11 +1,13 @@
 "use client"
 
 import { cn, formatRupiah } from "@/lib/utils"
+import { computeAmountToPay } from "@/lib/domain/pricing"
+import type { PaymentOption } from "@/lib/domain/booking"
 
 interface PaymentMethodSummaryProps {
   total: number
-  paymentOption: "dp" | "full"
-  onPaymentOptionChange: (val: "dp" | "full") => void
+  paymentOption: PaymentOption
+  onPaymentOptionChange: (val: PaymentOption) => void
 }
 
 export function PaymentMethodSummary({
@@ -13,7 +15,7 @@ export function PaymentMethodSummary({
   paymentOption,
   onPaymentOptionChange,
 }: PaymentMethodSummaryProps) {
-  const dpAmount = Math.round(total * 0.3)
+  const dpAmount = computeAmountToPay(total, "dp")
 
   return (
     <div className="rounded-[18px] border border-charcoal/10 bg-white p-5 md:p-8">
