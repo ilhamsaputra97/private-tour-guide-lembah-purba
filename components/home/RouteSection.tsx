@@ -6,7 +6,6 @@ import { Camera, Gift } from "lucide-react"
 import { ROUTE_STEPS, ROUTE_BONUS } from "@/lib/constants"
 import { BadgeSection } from "@/components/shared/BadgeSection"
 
-// ── Framer Motion ──
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const fadeUp: Variants = {

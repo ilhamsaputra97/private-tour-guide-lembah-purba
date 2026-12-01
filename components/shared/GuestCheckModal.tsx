@@ -13,11 +13,12 @@ import {
 import { Input } from "@/components/ui/input"
 import { ButtonRA } from "@/components/shared/ButtonRA"
 import { Label } from "@/components/ui/label"
+import { requestOtp, verifyOtp } from "@/lib/api/client"
+import { getErrorMessage } from "@/lib/errors"
 
 export function GuestCheckModal({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<1 | 2>(1)
-  const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [otp, setOtp] = useState("")
   const [loading, setLoading] = useState(false)
@@ -26,26 +27,16 @@ export function GuestCheckModal({ children }: { children: React.ReactNode }) {
 
   const handleSendOTP = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name || !email) return
-    
+    if (!email) return
+
     setLoading(true)
     setErrorMsg("")
-    
+
     try {
-      const res = await fetch("/api/guest/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, name }),
-      })
-      const data = await res.json()
-      
-      if (!res.ok) {
-        throw new Error(data.error || "Gagal mengirim OTP")
-      }
-      
+      await requestOtp(email)
       setStep(2)
-    } catch (err: any) {
-      setErrorMsg(err.message)
+    } catch (error: unknown) {
+      setErrorMsg(getErrorMessage(error, "Gagal mengirim kode OTP."))
     } finally {
       setLoading(false)
     }
@@ -54,36 +45,25 @@ export function GuestCheckModal({ children }: { children: React.ReactNode }) {
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault()
     if (otp.length !== 6) return
-    
+
     setLoading(true)
     setErrorMsg("")
-    
+
     try {
-      const res = await fetch("/api/guest/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp }),
-      })
-      const data = await res.json()
-      
-      if (!res.ok) {
-        throw new Error(data.error || "Gagal verifikasi OTP")
-      }
-      
-      // Simpan data asli ke sessionStorage
-      sessionStorage.setItem("guest_booking_data", JSON.stringify(data.data))
-      
+      const booking = await verifyOtp(email, otp)
+
+      sessionStorage.setItem("guest_booking_data", JSON.stringify(booking))
+
       setOpen(false)
       setTimeout(() => {
         setStep(1)
         setOtp("")
-        setName("")
         setEmail("")
         setErrorMsg("")
       }, 300)
-      router.push(`/status-pesanan`)
-    } catch (err: any) {
-      setErrorMsg(err.message)
+      router.push(`/status-pesanan?order_id=${encodeURIComponent(booking.order_id)}`)
+    } catch (error: unknown) {
+      setErrorMsg(getErrorMessage(error, "Gagal verifikasi OTP."))
     } finally {
       setLoading(false)
     }
@@ -98,7 +78,6 @@ export function GuestCheckModal({ children }: { children: React.ReactNode }) {
           setTimeout(() => {
             setStep(1)
             setOtp("")
-            setName("")
             setEmail("")
             setErrorMsg("")
           }, 300)
@@ -116,8 +95,8 @@ export function GuestCheckModal({ children }: { children: React.ReactNode }) {
           </DialogTitle>
           <DialogDescription className="text-charcoal/70">
             {step === 1
-              ? "Masukkan nama dan alamat email yang Anda gunakan saat pemesanan."
-              : `Kami telah mengirimkan 6 digit kode ke email Anda (${email}).`
+              ? "Masukkan alamat email yang Anda gunakan saat pemesanan."
+              : `Jika ${email} terdaftar, kami sudah mengirim kode 6 digit. Cek inbox atau folder spam.`
             }
           </DialogDescription>
         </DialogHeader>
@@ -130,17 +109,6 @@ export function GuestCheckModal({ children }: { children: React.ReactNode }) {
 
         {step === 1 ? (
           <form onSubmit={handleSendOTP} className="space-y-4 pt-4">
-            <div className="space-y-2">
-              <Label htmlFor="name" className="text-charcoal font-medium">Nama lengkap saat isi form pemesanan</Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Misal: Budi Santoso"
-                className="border-charcoal/20 focus:border-gold focus:ring-gold bg-white"
-                required
-              />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="email" className="text-charcoal font-medium">Alamat Email</Label>
               <Input
@@ -185,7 +153,7 @@ export function GuestCheckModal({ children }: { children: React.ReactNode }) {
                       className="w-12 h-14 text-center text-2xl font-bold bg-white border-2 border-charcoal/10 rounded-xl focus:border-gold focus:ring-4 focus:ring-gold/20 outline-none transition-all text-charcoal shadow-sm"
                       onChange={(e) => {
                         const char = e.target.value.replace(/\D/g, "")
-                        if (!char && !e.target.value) return // Handled by backspace
+                        if (!char && !e.target.value) return
                         
                         const newOtp = otp.split("")
                         newOtp[index] = char.slice(-1)

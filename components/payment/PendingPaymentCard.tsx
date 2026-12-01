@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { supabaseBrowser } from "@/lib/supabase-browser"
-import { PaymentStatusBadge, type PaymentStatus } from "@/components/payment/PaymentStatusBadge"
+import { PaymentStatusBadge } from "@/components/payment/PaymentStatusBadge"
+import { fetchPublicBooking, cancelPaymentTransaction } from "@/lib/api/client"
+import { isFailed, isPaid } from "@/lib/domain/payment-status"
+import { getErrorMessage } from "@/lib/errors"
 import { formatRupiah } from "@/lib/utils"
 import { buildWaLink } from "@/lib/wa"
+import type { PublicBooking } from "@/lib/domain/booking"
 import { Clock, XCircle } from "lucide-react"
 import { toast } from "sonner"
 
@@ -17,19 +20,20 @@ export function PendingPaymentCard({
   onResolved: () => void
 }) {
   const router = useRouter()
-  const [booking, setBooking] = useState<any>(null)
+  const [booking, setBooking] = useState<PublicBooking | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isCancelling, setIsCancelling] = useState(false)
 
   async function fetchStatus() {
-    const { data, error } = await supabaseBrowser
-      .from("bookings")
-      .select("*")
-      .eq("order_id", orderId)
-      .single()
+    let data: PublicBooking | null = null
+    try {
+      data = await fetchPublicBooking(orderId)
+    } catch {
+      data = null
+    }
 
-    if (error || !data) {
-      // Jika data tidak ditemukan di database (mungkin sudah dihapus),
-      // kita harus menghapus localStorage agar tidak loading terus-menerus.
+    if (!data) {
+      // Stale pending order: clear it so the card does not poll forever.
       localStorage.removeItem("rae_pending_order_id")
       onResolved()
       return
@@ -38,7 +42,7 @@ export function PendingPaymentCard({
     setBooking(data)
     setIsLoading(false)
 
-    if (data.payment_status === "settlement") {
+    if (isPaid(data.payment_status)) {
       localStorage.removeItem("rae_pending_order_id")
       onResolved()
       router.push(`/booking/sukses?order_id=${orderId}`)
@@ -46,18 +50,42 @@ export function PendingPaymentCard({
   }
 
   useEffect(() => {
-    fetchStatus()
+    const timeout = setTimeout(fetchStatus, 0)
     const interval = setInterval(() => {
       if (booking?.payment_status === "pending" || !booking) {
         fetchStatus()
       }
     }, 8000)
-    return () => clearInterval(interval)
+    return () => {
+      clearTimeout(timeout)
+      clearInterval(interval)
+    }
   }, [booking?.payment_status, orderId])
 
   function handleNewBooking() {
     localStorage.removeItem("rae_pending_order_id")
+    localStorage.removeItem(`snap_token_${orderId}`)
     onResolved()
+  }
+
+  async function handleCancel() {
+    setIsCancelling(true)
+
+    try {
+      const { status } = await cancelPaymentTransaction(orderId)
+
+      if (status === "settlement") {
+        toast.error("Pembayaran sudah diterima dan tidak bisa dibatalkan.")
+        await fetchStatus()
+        return
+      }
+
+      handleNewBooking()
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Gagal membatalkan pembayaran."))
+    } finally {
+      setIsCancelling(false)
+    }
   }
 
   if (isLoading || !booking) {
@@ -68,24 +96,23 @@ export function PendingPaymentCard({
     )
   }
 
-  const status = booking.payment_status as PaymentStatus
-  const isFailed = ["expire", "cancel", "deny"].includes(status)
+  const status = booking.payment_status
+  const paymentFailed = isFailed(status)
 
   const waLink = buildWaLink({
     nama: booking.nama,
-    wa: booking.wa_number,
     jumlah: booking.jumlah_orang,
     tanggal: booking.tanggal_trekking,
     paket: booking.trip_type === "private" ? "Private Trip" : "Open Trip",
     total: booking.total_estimasi,
-    catatan: `${booking.catatan ?? "-"} | Status Bayar: ${status.toUpperCase()}`,
+    catatan: `Status Bayar: ${status.toUpperCase()}`,
   })
 
   return (
     <div className="w-full max-w-[600px] mx-auto rounded-[24px] bg-white p-8 text-center shadow-sm md:p-12">
       <div className="mb-6 flex justify-center">
         {status === "pending" && <Clock className="h-20 w-20 text-amber-500" strokeWidth={1.5} />}
-        {isFailed && <XCircle className="h-20 w-20 text-red-500" strokeWidth={1.5} />}
+        {paymentFailed && <XCircle className="h-20 w-20 text-red-500" strokeWidth={1.5} />}
       </div>
 
       <h1 className="mb-2 font-display text-3xl text-charcoal md:text-4xl">
@@ -165,7 +192,7 @@ export function PendingPaymentCard({
         >
           Chat Admin
         </a>
-        {isFailed ? (
+        {paymentFailed ? (
           <button
             onClick={handleNewBooking}
             className="w-full rounded-full bg-charcoal py-4 font-semibold text-sand transition-transform hover:scale-[1.02] active:scale-[0.98]"
@@ -174,10 +201,11 @@ export function PendingPaymentCard({
           </button>
         ) : (
           <button
-            onClick={handleNewBooking}
-            className="w-full rounded-full border border-red-500 py-4 font-semibold text-red-500 transition-colors hover:bg-red-50"
+            onClick={handleCancel}
+            disabled={isCancelling}
+            className="w-full rounded-full border border-red-500 py-4 font-semibold text-red-500 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Batal & Buat Booking Baru
+            {isCancelling ? "Membatalkan..." : "Batal & Buat Booking Baru"}
           </button>
         )}
       </div>

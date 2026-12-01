@@ -1,30 +1,19 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSupabaseAdmin } from "@/lib/supabase"
+import { AppError } from "@/lib/errors"
+import { handleApiError } from "@/lib/api/errors"
+import { getPublicBooking } from "@/lib/services/booking-service"
+import { orderIdSchema } from "@/lib/validation/guest"
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url)
-    const order_id = searchParams.get("order_id")
+    const orderId = new URL(req.url).searchParams.get("order_id")
+    if (!orderId) throw new AppError("Order ID wajib disertakan.", 400)
 
-    if (!order_id) {
-      return NextResponse.json({ error: "Order ID wajib disertakan." }, { status: 400 })
-    }
-
-    const supabaseAdmin = getSupabaseAdmin()
-
-    const { data: booking, error: fetchError } = await supabaseAdmin
-      .from("bookings")
-      .select("*")
-      .eq("order_id", order_id)
-      .single()
-
-    if (fetchError || !booking) {
-      return NextResponse.json({ error: "Pesanan tidak ditemukan." }, { status: 404 })
-    }
+    const booking = await getPublicBooking(orderIdSchema.parse(orderId))
+    if (!booking) throw new AppError("Pesanan tidak ditemukan.", 404)
 
     return NextResponse.json({ success: true, data: booking })
-  } catch (error: any) {
-    console.error("Fetch Status Error:", error)
-    return NextResponse.json({ error: "Terjadi kesalahan server." }, { status: 500 })
+  } catch (error) {
+    return handleApiError(error)
   }
 }

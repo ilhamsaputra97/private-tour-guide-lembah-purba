@@ -14,7 +14,6 @@ import { PRIVATE_GUIDE_FEATURES } from "@/lib/constants"
 import { IconCircle } from "@/components/shared/IconCircle"
 import { ButtonRA } from "@/components/shared/ButtonRA"
 
-// ── Icon map — 01-DESIGN-SYSTEM.md § 6 ──
 const ICON_MAP: Record<string, LucideIcon> = {
   UserCog,
   CalendarClock,
@@ -22,8 +21,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Users2,
 }
 
-// ── Framer Motion — 06-COMPONENTS.md § Animasi ──
-// PrivateGuideSpotlight card: fade up + slight scale, delay 0.08/card
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const cardVariants: Variants = {
@@ -54,7 +51,7 @@ export function PrivateGuideSpotlight() {
     <section
       id="private-guide-spotlight"
       className="relative overflow-hidden rounded-[18px] bg-charcoal text-sand"
-      style={{ marginTop: -1 }} // seamless blend with HeroSection
+      style={{ marginTop: -1 }}
     >
       {/* Gold-glow — lebih terang dari hero */}
       <div

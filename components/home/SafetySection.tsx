@@ -14,7 +14,6 @@ import {
 import { SAFETY_CHECKLIST, SAFETY_WARNING } from "@/lib/constants"
 import { BadgeSection } from "@/components/shared/BadgeSection"
 
-// ── Icon map ──
 const ICON_MAP: Record<string, LucideIcon> = {
   Clock,
   Footprints,
@@ -22,7 +21,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Heart,
 }
 
-// ── Framer Motion ──
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const fadeUp: Variants = {

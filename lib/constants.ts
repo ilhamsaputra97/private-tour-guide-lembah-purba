@@ -1,10 +1,6 @@
-// lib/constants.ts
-// Konstanta global project Rimba Awal Expedition
-
 export const SITE_NAME = 'Rimba Awal Expedition'
 export const SITE_DESCRIPTION = 'Trekking privat dengan guide khusus rombongan kamu. Rute sendiri, pace sendiri, di jantung hutan TNGGP, Situ Gunung Sukabumi.'
 
-// ── Private Guide Spotlight — 06-COMPONENTS.md § Content Source ──
 export const PRIVATE_GUIDE_FEATURES = [
   {
     title: 'Guide Dedicated',
@@ -28,7 +24,6 @@ export const PRIVATE_GUIDE_FEATURES = [
   },
 ] as const
 
-// ── Why Section — 05-PAGE-SPECS.md § Section 3 ──
 export const WHY_CARDS = [
   {
     title: 'Pohon Rasamala Raksasa',
@@ -47,7 +42,6 @@ export const WHY_CARDS = [
   },
 ] as const
 
-// ── Package Comparison — 05-PAGE-SPECS.md § Section 4 ──
 export const PRIVATE_PACKAGE = {
   variant: 'private' as const,
   title: 'Private Trip',
@@ -82,7 +76,6 @@ export const OPEN_PACKAGE = {
   ],
 }
 
-// ── Route Section — 05-PAGE-SPECS.md § Section 5 ──
 export const ROUTE_STEPS = [
   {
     step: 1,
@@ -127,7 +120,6 @@ export const ROUTE_BONUS = [
   },
 ] as const
 
-// ── Safety Section — 05-PAGE-SPECS.md § Section 6 ──
 export const SAFETY_CHECKLIST = [
   {
     title: 'Datang Tepat Waktu Sesuai Jadwal Kamu',
@@ -156,7 +148,6 @@ export const SAFETY_WARNING = {
   desc: 'Trek ini melibatkan jembatan gantung, tanjakan curam, dan susur sungai. TIDAK disarankan untuk peserta dengan riwayat penyakit jantung, phobia ketinggian berat, atau kondisi medis serius lainnya. Konsultasikan dengan dokter jika ragu.',
 }
 
-// ── FAQ Section — 05-PAGE-SPECS.md § Section 7 ──
 export const FAQ_ITEMS = [
   {
     q: 'Apakah cocok untuk pemula yang belum pernah trekking?',

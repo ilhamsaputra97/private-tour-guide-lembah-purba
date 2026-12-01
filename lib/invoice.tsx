@@ -1,29 +1,8 @@
-import React from 'react'
-import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer'
+import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import { INVOICE_COLORS } from './invoice-colors'
 import './invoice-fonts'
-import { getSupabaseAdmin } from '@/lib/supabase'
-
-
-export type BookingRow = {
-  id: string
-  order_id: string
-  nama: string
-  wa_number: string
-  tanggal_trekking: string
-  jumlah_orang: number
-  trip_type: 'private' | 'open'
-  catatan: string | null
-  total_estimasi: number
-  payment_option: 'dp' | 'full'
-  amount_to_pay: number
-  payment_status: 'pending' | 'settlement' | 'expire' | 'cancel' | 'deny'
-  midtrans_transaction_id: string | null
-  created_at: string
-  updated_at: string
-  invoice_url: string | null
-  guide_name: string | null
-}
+import { computePriceBreakdown, PRICE } from '@/lib/domain/pricing'
+import type { BookingRow } from '@/lib/domain/booking'
 
 const styles = StyleSheet.create({
   page: { backgroundColor: INVOICE_COLORS.sand, padding: 40, fontFamily: 'Inter' },
@@ -76,15 +55,11 @@ function getFirstName(fullName: string) {
 }
 
 export function InvoiceDocument({ booking }: { booking: BookingRow }) {
-  // Use booking values to reconstruct the calculation exactly
-  // Note: We don't use computeTotal to avoid discrepancies, we use what's in the DB.
-  // The base price in the system is Rp350.000 per person
-  const ticketBase = 350000
-  const totalTicket = ticketBase * booking.jumlah_orang
-
-  // Back-calculate the other fees based on tripType and total_estimasi
-  const guideFee = booking.trip_type === 'private' ? 300000 : 0
-  const smallGroupCharge = (booking.trip_type === 'private' && booking.jumlah_orang < 4) ? 100000 : 0
+  // Line items use current prices; the charged total comes from the booking.
+  const { ticketTotal, guideFee, smallGroupCharge } = computePriceBreakdown({
+    jumlah: booking.jumlah_orang,
+    tripType: booking.trip_type,
+  })
 
   const sisaBayar = booking.total_estimasi - booking.amount_to_pay
 
@@ -143,8 +118,8 @@ export function InvoiceDocument({ booking }: { booking: BookingRow }) {
 
         <View>
           <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>Tiket TNGGP + Tiket Ekspedisi ({booking.jumlah_orang} x Rp350.000)</Text>
-            <Text style={styles.breakdownValue}>Rp{totalTicket.toLocaleString('id-ID')}</Text>
+            <Text style={styles.breakdownLabel}>Tiket TNGGP + Tiket Ekspedisi ({booking.jumlah_orang} x Rp{PRICE.ticketPerOrang.toLocaleString('id-ID')})</Text>
+            <Text style={styles.breakdownValue}>Rp{ticketTotal.toLocaleString('id-ID')}</Text>
           </View>
 
           {guideFee > 0 && (
@@ -209,20 +184,4 @@ export function InvoiceDocument({ booking }: { booking: BookingRow }) {
       </Page>
     </Document>
   )
-}
-
-export async function generateAndStoreInvoice(booking: BookingRow) {
-  const buffer = await renderToBuffer(<InvoiceDocument booking={booking} />)
-  const fileName = `invoice-${booking.order_id}.pdf`
-
-  const supabaseAdmin = getSupabaseAdmin()
-
-  const { data, error } = await supabaseAdmin.storage
-    .from('invoices')
-    .upload(fileName, buffer, { contentType: 'application/pdf', upsert: true })
-
-  if (error) throw error
-
-  const { data: publicUrlData } = supabaseAdmin.storage.from('invoices').getPublicUrl(fileName)
-  return publicUrlData.publicUrl
 }

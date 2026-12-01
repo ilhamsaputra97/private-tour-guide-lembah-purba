@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ButtonRA } from "@/components/shared/ButtonRA"
 import { BadgeSlotLimited } from "@/components/shared/BadgeSlotLimited"
 
-// ── Nav items — same as Navbar.tsx ──
 const NAV_ITEMS = [
   { label: "Beranda", href: "/" },
   { label: "Private Guide", href: "/private-guide" },
@@ -22,7 +21,6 @@ interface MobileMenuProps {
   pathname: string
 }
 
-// ── Animation config ──
 const overlayVariants = {
   hidden: { opacity: 0 },
   visible: {

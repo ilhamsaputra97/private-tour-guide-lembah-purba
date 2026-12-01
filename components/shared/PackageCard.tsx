@@ -6,7 +6,6 @@ import { motion, type Variants } from "framer-motion"
 import { Check } from "lucide-react"
 import { ButtonRA } from "@/components/shared/ButtonRA"
 
-// ── Types ──
 interface PackageCardProps {
   variant: "private" | "open"
   title: string
@@ -17,7 +16,6 @@ interface PackageCardProps {
   featured?: boolean
 }
 
-// ── Framer Motion ──
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const cardVariants: Variants = {
@@ -30,7 +28,6 @@ const cardVariants: Variants = {
   },
 }
 
-// Subtle glow pulse for featured card — 06-COMPONENTS.md § Animasi
 const glowVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {

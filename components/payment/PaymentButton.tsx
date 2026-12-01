@@ -2,40 +2,51 @@
 
 import { useState } from "react"
 import { toast } from "sonner"
+import { createPaymentTransaction } from "@/lib/api/client"
+import { getErrorMessage } from "@/lib/errors"
+import type { PaymentOption } from "@/lib/domain/booking"
+import type { CreateBookingInput } from "@/lib/validation/booking"
+
+type SnapCallbacks = {
+  onSuccess?: () => void
+  onPending?: () => void
+  onError?: () => void
+  onClose?: () => void
+}
 
 declare global {
   interface Window {
-    snap: any
+    snap?: {
+      pay: (token: string, callbacks: SnapCallbacks) => void
+    }
   }
 }
 
 interface PaymentButtonProps {
-  formData: Record<string, unknown>
-  total: number
-  paymentOption: "dp" | "full"
+  formData: Omit<CreateBookingInput, "paymentOption">
+  paymentOption: PaymentOption
 }
 
-export function PaymentButton({ formData, total, paymentOption }: PaymentButtonProps) {
+export function PaymentButton({ formData, paymentOption }: PaymentButtonProps) {
   const [isLoading, setIsLoading] = useState(false)
 
   const handlePay = async () => {
     setIsLoading(true)
 
     try {
-      const res = await fetch("/api/payment/create-transaction", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, total, paymentOption }),
+      const data = await createPaymentTransaction({
+        ...formData,
+        paymentOption,
       })
 
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.error || "Gagal membuat transaksi")
-      }
-
-      localStorage.setItem('rae_pending_order_id', data.orderId)
+      localStorage.setItem("rae_pending_order_id", data.orderId)
       localStorage.setItem(`snap_token_${data.orderId}`, data.snapToken)
+
+      if (!window.snap) {
+        toast.error("Pembayaran belum siap. Muat ulang halaman lalu coba lagi.")
+        setIsLoading(false)
+        return
+      }
 
       window.snap.pay(data.snapToken, {
         onSuccess: () => {
@@ -49,24 +60,13 @@ export function PaymentButton({ formData, total, paymentOption }: PaymentButtonP
           toast.error("Pembayaran gagal, coba lagi ya.")
           setIsLoading(false)
         },
-        onClose: async () => {
-          localStorage.removeItem('rae_pending_order_id')
+        onClose: () => {
+          // Keep the pending order so the card can offer resume or cancel.
           setIsLoading(false)
-          
-          // Hapus pesanan "sampah" dari database agar tidak muncul di histori sebagai "Pending"
-          try {
-            await fetch('/api/payment/cancel-abandoned', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ orderId: data.orderId })
-            })
-          } catch (e) {
-            console.error("Gagal menghapus pesanan abandoned", e)
-          }
         },
       })
-    } catch (err: any) {
-      alert(err.message || "Terjadi kesalahan, coba lagi.")
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Terjadi kesalahan, coba lagi."))
       setIsLoading(false)
     }
   }

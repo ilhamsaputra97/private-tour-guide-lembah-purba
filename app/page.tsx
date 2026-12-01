@@ -1,7 +1,3 @@
-// app/page.tsx
-// Homepage — Rimba Awal Expedition
-// Sections 1-9: Hero, Spotlight, Why, Package, Route, Safety, FAQ, Booking
-
 import {
   HeroSection,
   PrivateGuideSpotlight,

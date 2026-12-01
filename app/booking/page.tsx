@@ -7,7 +7,8 @@ import { ReservationForm, type ReservationFormData } from "@/components/home/Res
 import { PaymentMethodSummary } from "@/components/payment/PaymentMethodSummary"
 import { PaymentButton } from "@/components/payment/PaymentButton"
 import { PendingPaymentCard } from "@/components/payment/PendingPaymentCard"
-import { computeTotal } from "@/lib/pricing"
+import { computeTotal } from "@/lib/domain/pricing"
+import type { PaymentOption, TripType } from "@/lib/domain/booking"
 import { GuestCheckModal } from "@/components/shared/GuestCheckModal"
 
 function BookingContent() {
@@ -24,14 +25,14 @@ function BookingContent() {
   }, [])
 
   const [jumlah, setJumlah] = useState(2)
-  const [tripType, setTripType] = useState<"private" | "open">(
+  const [tripType, setTripType] = useState<TripType>(
     tripParam === "open" ? "open" : "private"
   )
 
   const [isFormSubmitted, setIsFormSubmitted] = useState(false)
   const [formData, setFormData] = useState<ReservationFormData | null>(null)
 
-  const [paymentOption, setPaymentOption] = useState<"dp" | "full">("full")
+  const [paymentOption, setPaymentOption] = useState<PaymentOption>("full")
 
   const formRef = useRef<HTMLDivElement>(null)
   const paymentRef = useRef<HTMLDivElement>(null)
@@ -44,13 +45,12 @@ function BookingContent() {
     setFormData(data)
     setIsFormSubmitted(true)
 
-    // Beri sedikit jeda agar DOM sempat me-render komponen payment
+    // Wait for the payment section to mount before scrolling.
     setTimeout(() => {
       paymentRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
     }, 150)
   }
 
-  // Jika URL parameter berubah
   useEffect(() => {
     if (tripParam === "open" || tripParam === "private") {
       setTripType(tripParam)
@@ -58,7 +58,6 @@ function BookingContent() {
   }, [tripParam])
 
   const total = computeTotal({ jumlah, tripType })
-  const amountToPay = paymentOption === "dp" ? Math.round(total * 0.3) : total
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 pb-32 pt-28 md:px-8 md:pb-28">
@@ -115,7 +114,7 @@ function BookingContent() {
               />
 
               {/* Payment Section - Muncul setelah form disubmit */}
-              {isFormSubmitted ? (
+              {isFormSubmitted && formData ? (
                 <div ref={paymentRef} className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                   <PaymentMethodSummary
                     total={total}
@@ -127,15 +126,14 @@ function BookingContent() {
                   <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-charcoal/10 bg-white p-5 pb-safe shadow-[0_-10px_40px_rgba(0,0,0,0.1)] lg:static lg:border-t-0 lg:bg-transparent lg:p-0 lg:shadow-none mt-6 lg:mt-0">
                     <PaymentButton
                       formData={{
-                        nama: formData?.name,
-                        email: formData?.email,
-                        wa: formData?.whatsapp,
-                        tanggal: formData?.date,
-                        catatan: formData?.notes,
+                        nama: formData.name,
+                        email: formData.email,
+                        wa: formData.whatsapp,
+                        tanggal: formData.date,
+                        catatan: formData.notes,
                         jumlah,
                         tripType,
                       }}
-                      total={total}
                       paymentOption={paymentOption}
                     />
                   </div>
